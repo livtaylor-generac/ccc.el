@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import subprocess
+import sys
+
+INNER_SCRIPT = """
+import sys
+import msgspec
+from cocoindex_code import client
+
+resp = client.search(sys.argv[1], sys.argv[2], limit=int(sys.argv[3]))
+print(msgspec.json.encode(resp).decode())
+"""
+
+
+def search(project_root: str, query: str, limit: int = 10) -> list[dict]:
+    result = subprocess.run(
+        [
+            "docker", "exec", "-i",
+            "-e", f"COCOINDEX_CODE_HOST_CWD={project_root}",
+            "cocoindex-code",
+            "python3", "-c", INNER_SCRIPT,
+            project_root, query, str(limit),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        print(result.stderr, file=sys.stderr)
+        sys.exit(result.returncode)
+    return json.loads(result.stdout)["results"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Search codebase via cocoindex-code daemon")
+    parser.add_argument("query")
+    parser.add_argument("--project-root", default=".")
+    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--format", choices=["text", "json"], default="text")
+    parser.add_argument("--output", choices=["short", "full"], default="short")
+    args = parser.parse_args()
+
+    results = search(args.project_root, args.query, args.limit)
+
+    if args.format == "json":
+        print(json.dumps(results, indent=2))
+        return
+
+    for r in results:
+        print(f"{r['score']:.3f}  {r['file_path']}:{r['start_line']}-{r['end_line']}  [{r['language']}]")
+        if args.output == "full":
+            print(r["content"])
+            print()
+
+
+if __name__ == "__main__":
+    main()

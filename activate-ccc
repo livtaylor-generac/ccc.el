@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+if docker ps --filter "name=cocoindex-code" --filter "status=running" --format "{{.Names}}" 2>/dev/null | grep -q "^cocoindex-code$"; then
+    ccc () {
+        docker exec -i -e COCOINDEX_CODE_HOST_CWD="$PWD" cocoindex-code ccc "$@"
+    }
+    echo "ccc activated"
+else
+    echo "cocoindex-code container is not running — start it first" >&2
+fi
