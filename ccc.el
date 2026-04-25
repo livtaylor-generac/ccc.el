@@ -45,6 +45,7 @@
 
 (defvar ccc-search-history nil)
 (defvar ccc-search-results-limit 10)
+(defvar ccc-path-filter nil)
 (defvar ccc--current-candidates nil)
 
 (defun ccc--mcp-results-to-plists (mcp-response)
@@ -85,6 +86,7 @@
          (response (mcp-call-tool server "search"
                                   (list :query query
                                         :limit ccc-search-results-limit
+                                        :paths ccc-path-filter
                                         :refresh_index :json-false)))
          (results (ccc--mcp-results-to-plists response)))
     (if (null results)
