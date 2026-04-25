@@ -1,4 +1,5 @@
 # cocoindex-code — Docker Compose quickstart.
+# Modified to use AWS Bedrock with boto3 and AWS_* environemnt variables
 #
 #   # macOS / Windows
 #   docker compose up -d

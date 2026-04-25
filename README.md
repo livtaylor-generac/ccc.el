@@ -4,6 +4,9 @@ Semantic code search for Emacs, powered by [cocoindex-code](https://github.com/c
 
 Results appear in the minibuffer via `vertico`/`consult` with live buffer preview, fringe range indicators, and `marginalia` annotations showing line range, language, and score.
 
+## TODO
+Update README
+
 ## Dependencies
 
 - Emacs 28.1+
